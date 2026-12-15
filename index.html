@@ -6,8 +6,9 @@
 <title>Quản lý văn bản</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#2563eb;--blue2:#3b82f6;--green:#10b981;--red:#ef4444;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--bg:#f3f6fa}
 *{box-sizing:border-box}
@@ -207,14 +208,63 @@ table.mini input{width:100%;padding:5px 7px;border:1px solid #d1d5db;border-radi
 .radio{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;cursor:pointer}
 .radio input{margin-top:3px}
 /* auth */
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.auth{background:#fff;border:1px solid var(--border);border-radius:12px;padding:26px;width:100%;max-width:400px;box-shadow:0 10px 30px rgba(15,23,42,.06)}
-.auth .brand{margin-bottom:18px}
-.auth .seg{display:flex;background:#f1f5f9;border-radius:8px;padding:3px;margin-bottom:16px}
-.auth .seg button{flex:1;border:0;background:none;padding:8px;border-radius:6px;cursor:pointer;font-weight:600;color:#475569}
-.auth .seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.auth .btn{width:100%;justify-content:center;padding:9px}
-.auth .link{color:var(--blue);cursor:pointer;font-size:13px;background:none;border:0;padding:0;margin-top:10px}
+#authView{--lg-bg:#e4e9f0;--lg-light:#fff;--lg-dark:#b4bfd0;--lg-ink:#1e2a4a;--lg-muted:#6f7b92;--lg-accent:#3b4cca;--lg-danger:#d6455d;--lg-ok:#1f9d73;background:var(--lg-bg);color:var(--lg-ink);font-family:"Plus Jakarta Sans",Inter,"Segoe UI",system-ui,sans-serif}
+.auth-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+#authView .brand{display:flex;gap:12px;align-items:center}
+#authView .brand b{color:var(--lg-ink);letter-spacing:.3px}
+#authView .brand small{color:var(--lg-muted)}
+#authView .logo{width:36px;height:36px;border-radius:10px;background:var(--lg-accent);box-shadow:3px 3px 7px var(--lg-dark),-3px -3px 7px var(--lg-light)}
+.lg-stage{position:relative;container-type:inline-size;width:max(300px,min(94vw,520px,calc(100vh - 200px)));aspect-ratio:1;animation:lgFloat 7s ease-in-out infinite}
+@keyframes lgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.lg-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lg-track{fill:none;stroke:rgba(180,191,208,.55);stroke-width:1.2}
+.lg-bar{fill:none;stroke:url(#lgRg);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transform:rotate(-90deg);transform-box:view-box;transform-origin:50% 50%;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1),opacity .3s}
+.lg-knob{opacity:0;transform-box:view-box;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .3s}
+.lg-knob circle{fill:var(--lg-accent);stroke:#fff;stroke-width:.7;filter:drop-shadow(0 0 .8px rgba(30,42,74,.5));transition:fill .3s}
+.lg-stage.ok .lg-bar{stroke:var(--lg-ok)}
+.lg-stage.ok .lg-knob circle{fill:var(--lg-ok)}
+.lg-disc{position:absolute;inset:6%;border-radius:50%;background:var(--lg-bg);box-shadow:1.1em 1.1em 2.4em var(--lg-dark),-1.1em -1.1em 2.4em var(--lg-light);font-size:max(2.9cqw,11px)}
+.lg-view{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16%;text-align:center;opacity:0;visibility:hidden;transform:scale(.88);transition:opacity .35s,transform .35s,visibility 0s .35s}
+.lg-view.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s .1s,transform .45s .1s,visibility 0s;animation:lgIn .45s both}
+@keyframes lgIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.lg-view h2{margin:0;font-size:1.75em;font-weight:800;letter-spacing:-.02em;color:var(--lg-ink)}
+.lg-sub{font-size:.8em;line-height:1.4;color:var(--lg-muted);margin-top:.3em}
+.lg-hint{min-height:1.5em;font-size:.76em;line-height:1.35;margin:.4em 0 .55em}
+#authView .lg-hint .err{color:var(--lg-danger)}
+#authView .lg-hint .ok{color:var(--lg-ok)}
+.lg-field{position:relative;width:100%;margin-bottom:.75em}
+.lg-field input{width:100%;padding:.78em 3em;border:0;outline:0;border-radius:2em;background:var(--lg-bg);font:inherit;font-weight:500;color:var(--lg-ink);box-shadow:inset .3em .3em .6em var(--lg-dark),inset -.3em -.3em .6em var(--lg-light);transition:box-shadow .3s}
+.lg-field input::placeholder{color:#8f9ab0;font-weight:400}
+.lg-field input:focus{box-shadow:inset .3em .3em .6em var(--lg-dark),inset -.3em -.3em .6em var(--lg-light),0 0 0 2px rgba(59,76,202,.3)}
+.lg-field.bad input{animation:lgShake .4s;box-shadow:inset .3em .3em .6em var(--lg-dark),inset -.3em -.3em .6em var(--lg-light),0 0 0 2px rgba(214,69,93,.6)}
+@keyframes lgShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.lg-ico{position:absolute;left:1.1em;top:50%;width:1.2em;height:1.2em;transform:translateY(-50%);color:var(--lg-muted);pointer-events:none;transition:color .2s}
+.lg-field:focus-within .lg-ico{color:var(--lg-accent)}
+.lg-ico svg,.lg-eye svg{width:100%;height:100%;display:block}
+.lg-eye{position:absolute;top:50%;right:.6em;width:2em;height:2em;padding:.35em;transform:translateY(-50%);border:0;background:none;color:var(--lg-muted);cursor:pointer;transition:color .2s}
+.lg-eye .eye-off{display:none}
+.lg-eye:hover,.lg-eye[aria-pressed="true"]{color:var(--lg-accent)}
+.lg-eye[aria-pressed="true"] .eye{display:none}
+.lg-eye[aria-pressed="true"] .eye-off{display:block}
+.lg-btn{position:relative;width:100%;margin-top:.3em;padding:.85em;border:0;border-radius:2em;background:var(--lg-bg);color:var(--lg-accent);font:inherit;font-weight:800;cursor:pointer;box-shadow:.45em .45em .9em var(--lg-dark),-.45em -.45em .9em var(--lg-light);transition:box-shadow .2s,transform .2s}
+.lg-btn:hover{transform:translateY(-1px)}
+.lg-btn:active{transform:translateY(1px);box-shadow:inset .3em .3em .6em var(--lg-dark),inset -.3em -.3em .6em var(--lg-light)}
+.lg-btn:disabled{cursor:default}
+.lg-btn.busy{color:transparent;pointer-events:none}
+.lg-btn.busy::after{content:"";position:absolute;inset:0;margin:auto;width:1.2em;height:1.2em;border:.18em solid rgba(59,76,202,.25);border-top-color:var(--lg-accent);border-radius:50%;animation:lgSpin .7s linear infinite}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+.lg-links{display:flex;justify-content:space-between;gap:1em;width:100%;margin-top:1em}
+.lg-links.center{justify-content:center}
+.lg-link{border:0;background:none;padding:0;font:inherit;font-size:.82em;font-weight:500;color:var(--lg-muted);cursor:pointer;transition:color .2s}
+.lg-link:hover{color:var(--lg-accent)}
+.lg-btn:focus-visible,.lg-link:focus-visible,.lg-eye:focus-visible{outline:2px solid var(--lg-accent);outline-offset:3px;border-radius:2em}
+.lg-check{width:5.4em;height:5.4em;padding:1.35em;border-radius:50%;background:var(--lg-bg);box-shadow:.5em .5em 1em var(--lg-dark),-.5em -.5em 1em var(--lg-light)}
+.lg-check path{fill:none;stroke:var(--lg-ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s ease .35s}
+.lg-success.on .lg-check path{stroke-dashoffset:0}
+.lg-success h2{margin-top:.7em}
+.lg-success p{margin:.35em 0 0;font-size:.9em;font-weight:600;color:var(--lg-ok)}
+#authView .demo{max-width:min(94vw,520px);margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--lg-bg);color:var(--lg-muted);text-align:center;box-shadow:inset 4px 4px 8px var(--lg-dark),inset -4px -4px 8px var(--lg-light)}
+@media (prefers-reduced-motion:reduce){.lg-stage{animation:none}#authView *{transition-duration:.01ms!important}}
 .demo{background:#fefce8;border:1px solid #fde68a;color:#854d0e;font-size:12.5px;padding:8px 10px;border-radius:6px;margin-bottom:14px}
 .demo-bar{background:#fefce8;color:#854d0e;font-size:12.5px;text-align:center;padding:5px;border-bottom:1px solid #fde68a}
 /* toast */
@@ -291,7 +341,7 @@ function safeFileName(name, maxBase = 70) {
 }
 function toast(msg, type = '', ms = 3500) {
   const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg;
-  $('#toasts').appendChild(t); setTimeout(() => t.remove(), ms);
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), ms); return t;
 }
 function fileToB64(file) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
@@ -561,44 +611,101 @@ function sortRows(kind, rows, asc) {
 }
 
 /* ============================ ĐĂNG NHẬP ============================== */
+const LG_SVG = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const LG_ICO = {
+  user: LG_SVG('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  mail: LG_SVG('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+  lock: LG_SVG('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+  eye: LG_SVG('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>').replace('<svg', '<svg class="eye"'),
+  eyeOff: LG_SVG('<path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/>').replace('<svg', '<svg class="eye-off"')
+};
 function showAuth(mode = 'login') {
   $('#appView').classList.add('hidden');
   const v = $('#authView'); v.classList.remove('hidden');
   const isUp = mode === 'signup', isFg = mode === 'forgot';
-  v.innerHTML = `<div class="auth-wrap"><div class="auth">
-    <div class="brand"><div class="logo">VB</div><div><b>QUẢN LÝ VĂN BẢN</b><small>Văn bản đi · Văn bản đến · Văn bản mật</small></div></div>
+  const fld = (ico, name, type, ph, ac) => `<div class="lg-field" data-i="${ico}"><input name="${name}" type="${type}" placeholder="${ph}" aria-label="${ph}" required${type === 'password' ? ' minlength="6"' : ''} autocomplete="${ac}"></div>`;
+  v.innerHTML = `<div class="auth-wrap">
+  
+    <div class="lg-stage" id="lgStage">
+      <svg class="lg-ring" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="lgRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4cca"/><stop offset="1" stop-color="#22b8cf"/></linearGradient></defs>
+        <circle class="lg-track" cx="50" cy="50" r="48.6"/>
+        <circle class="lg-bar" cx="50" cy="50" r="48.6" pathLength="1"/>
+        <g class="lg-knob"><circle cx="50" cy="1.4" r="1.8"/></g>
+      </svg>
+      <div class="lg-disc">
+        <form id="authForm" class="lg-view on">
+          <h2>${isUp ? 'Đăng ký' : isFg ? 'Lấy lại mật khẩu' : 'Đăng nhập'}</h2>
+          ${isFg ? `<p class="lg-sub">${DEMO ? 'Chế độ dùng thử: nhập email đã đăng ký và mật khẩu mới.' : 'Nhập email đã đăng ký, hệ thống sẽ gửi đường link đặt lại mật khẩu vào hộp thư của bạn.'}</p>` : `<p class="lg-sub">${isUp ? 'Tạo tài khoản để bắt đầu' : 'Chào mừng bạn quay lại'}</p>`}
+          <div id="authMsg" class="lg-hint"></div>
+          ${isUp ? fld('user', 'name', 'text', 'Họ và tên', 'name') : ''}
+          ${fld('mail', 'email', 'email', 'Email', 'username')}
+          ${!isFg || DEMO ? fld('lock', 'pw', 'password', isFg ? 'Mật khẩu mới' : 'Mật khẩu', isUp || isFg ? 'new-password' : 'current-password') : ''}
+          ${isUp || (isFg && DEMO) ? fld('lock', 'pw2', 'password', 'Nhập lại mật khẩu', 'new-password') : ''}
+          <button class="lg-btn" type="submit">${isUp ? 'Tạo tài khoản' : isFg ? (DEMO ? 'Đặt lại mật khẩu' : 'Gửi link đặt lại mật khẩu') : 'Đăng nhập'}</button>
+          <div class="lg-links ${isUp || isFg ? 'center' : ''}">${isUp ? '<button type="button" class="lg-link" data-go="login">Đã có tài khoản? Đăng nhập</button>' : isFg ? '<button type="button" class="lg-link" data-go="login">← Quay lại đăng nhập</button>' : '<button type="button" class="lg-link" data-go="forgot">Quên mật khẩu?</button><button type="button" class="lg-link" data-go="signup">Đăng ký tài khoản</button>'}</div>
+        </form>
+        <div class="lg-view lg-success" id="lgOk">
+          <svg class="lg-check" viewBox="0 0 52 52" aria-hidden="true"><path d="M8 27 L21 40 L44 13" pathLength="1"/></svg>
+          <h2 id="lgOkT"></h2><p id="lgOkP"></p>
+        </div>
+      </div>
+    </div>
     ${DEMO ? '<div class="demo">⚠️ <b>Chế độ dùng thử</b>: chưa cấu hình Supabase, dữ liệu chỉ lưu trên trình duyệt này. Hãy <b>Đăng ký</b> một tài khoản bất kỳ để xem thử (có sẵn dữ liệu mẫu).</div>' : ''}
-    ${isFg ? `<div class="fg-title">🔑 Lấy lại mật khẩu</div>
-      <div class="small-note" style="margin:-4px 0 12px">${DEMO ? 'Chế độ dùng thử: nhập email đã đăng ký và mật khẩu mới.' : 'Nhập email đã đăng ký, hệ thống sẽ gửi đường link đặt lại mật khẩu vào hộp thư của bạn.'}</div>`
-      : `<div class="seg"><button data-m="login" class="${!isUp ? 'on' : ''}">Đăng nhập</button><button data-m="signup" class="${isUp ? 'on' : ''}">Đăng ký</button></div>`}
-    <form id="authForm">
-      ${isUp ? '<div class="field"><label>Họ và tên</label><input name="name" required placeholder="VD: Văn Hoài Thanh"></div>' : ''}
-      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username"></div>
-      ${!isFg || DEMO ? `<div class="field"><label>${isFg ? 'Mật khẩu mới' : 'Mật khẩu'}</label><input name="pw" type="password" required minlength="6" autocomplete="${isUp || isFg ? 'new-password' : 'current-password'}"></div>` : ''}
-      ${isUp || (isFg && DEMO) ? '<div class="field"><label>Nhập lại mật khẩu</label><input name="pw2" type="password" required minlength="6" autocomplete="new-password"></div>' : ''}
-      <button class="btn btn-blue" type="submit">${isUp ? 'Tạo tài khoản' : isFg ? (DEMO ? 'Đặt lại mật khẩu' : 'Gửi link đặt lại mật khẩu') : 'Đăng nhập'}</button>
-      <div id="authMsg" style="margin-top:10px;font-size:13px"></div>
-      <div class="auth-links">${isFg ? '<button type="button" class="link" data-go="login">← Quay lại đăng nhập</button>' : '<button type="button" class="link" data-go="forgot">Quên mật khẩu?</button>'}</div>
-    </form></div></div>`;
-  $$('.seg button, [data-go]', v).forEach(b => b.onclick = () => showAuth(b.dataset.m || b.dataset.go));
+  </div>`;
+  $$('[data-go]', v).forEach(b => b.onclick = () => showAuth(b.dataset.go));
+
+  /* biểu tượng + nút ẩn/hiện mật khẩu */
+  [...v.querySelectorAll('.lg-field')].forEach(g => g.insertAdjacentHTML('afterbegin', `<span class="lg-ico">${LG_ICO[g.dataset.i]}</span>`));
+  [...v.querySelectorAll('input[type="password"]')].forEach(inp => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lg-eye'; b.innerHTML = LG_ICO.eye + LG_ICO.eyeOff;
+    const set = on => { inp.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); };
+    set(false);
+    b.onclick = () => { set(b.getAttribute('aria-pressed') !== 'true'); inp.focus(); };
+    inp.parentElement.appendChild(b);
+  });
+
+  /* vòng tiến trình: phản ánh mức độ điền form */
+  const stage = $('#lgStage'), bar = $('.lg-bar', v), knob = $('.lg-knob', v), form = $('#authForm');
+  const ring = done => {
+    const ins = [...form.querySelectorAll('input')];
+    const p = done ? 1 : ins.filter(i => i.value.trim()).length / ins.length;
+    stage.classList.toggle('ok', !!done);
+    bar.style.strokeDashoffset = 1 - p; bar.style.opacity = p ? 1 : 0;
+    knob.style.transform = `rotate(${p * 360}deg)`; knob.style.opacity = p ? 1 : 0;
+  };
+  form.addEventListener('input', e => { ring(); const g = e.target.closest('.lg-field'); if (g) g.classList.remove('bad'); });
+  setTimeout(() => ring(), 400); // trường hợp trình duyệt tự điền sẵn
+  const done = (title, text) => {
+    $('#lgOkT').textContent = title; $('#lgOkP').textContent = text;
+    form.classList.remove('on'); $('#lgOk').classList.add('on'); ring(true);
+  };
+  const shake = () => [...form.querySelectorAll('.lg-field')].forEach(g => { g.classList.remove('bad'); void g.offsetWidth; g.classList.add('bad'); });
+
   const msg = (t, c = 'err') => { $('#authMsg').innerHTML = `<span class="${c}">${esc(t)}</span>`; };
   $('#authForm').onsubmit = async e => {
-    e.preventDefault(); const f = e.target; const btn = $('button[type=submit]', f); btn.disabled = true;
+    e.preventDefault(); const f = e.target; const btn = $('button[type=submit]', f); btn.disabled = true; btn.classList.add('busy');
+    const idle = () => { btn.disabled = false; btn.classList.remove('busy'); };
     try {
       if (isFg) {
         if (DEMO && f.pw.value !== f.pw2.value) throw new Error('Mật khẩu nhập lại không khớp.');
         await API.resetPw(f.email.value.trim(), DEMO ? f.pw.value : undefined);
         msg(DEMO ? 'Đã đặt lại mật khẩu. Hãy quay lại đăng nhập.' : 'Đã gửi email đặt lại mật khẩu (kiểm tra cả thư rác). Bấm vào link trong email để đặt mật khẩu mới.', 'ok');
-        btn.disabled = false; return;
+        idle(); return;
       }
       if (isUp) {
         if (f.pw.value !== f.pw2.value) throw new Error('Mật khẩu nhập lại không khớp.');
         const logged = await API.signUp(f.email.value.trim(), f.pw.value, f.name.value.trim());
-        if (!logged) { msg('Đã tạo tài khoản. Hãy mở email để xác nhận rồi đăng nhập.', 'ok'); btn.disabled = false; return; }
+        if (!logged) { msg('Đã tạo tài khoản. Hãy mở email để xác nhận rồi đăng nhập.', 'ok'); idle(); return; }
       } else await API.signIn(f.email.value.trim(), f.pw.value);
-      const u = await API.session(); if (u) await enterApp(u);
-    } catch (err) { msg(err.message); }
-    btn.disabled = false;
+      const u = await API.session();
+      if (u) {
+        done(isUp ? 'Tạo tài khoản thành công' : 'đăng nhập thành công!', u.name ? 'Xin chào, ' + u.name : 'Đăng nhập thành công');
+        await new Promise(r => setTimeout(r, 1100)); // cho kịp xem hiệu ứng thành công
+        await enterApp(u);
+      }
+    } catch (err) { msg(err.message); shake(); }
+    idle();
   };
 }
 API.onAuth((ev, user) => {
@@ -870,7 +977,7 @@ function openDocForm(kind, doc) {
   const sNoi = selPlus('noi_ban_hanh', 'Nơi ban hành', dmOptions('noi_ban_hanh'), 'noi_ban_hanh');
   const fileSec = !Drive.ready()
     ? `<div class="fsec"><div class="fhead"><b>TỆP ĐÍNH KÈM (≤ ${CONFIG.MAX_FILE_MB}MB)</b></div><div class="warn" style="margin:6px 0 0">Chưa kết nối Google Drive nên chưa đính kèm tệp được – vào tab <b>Cài đặt</b> để cấu hình.</div></div>`
-    : `<div class="fsec"><div class="fhead"><b>TỆP ĐÍNH KÈM (≤ ${CONFIG.MAX_FILE_MB}MB)</b><button type="button" class="btn btn-sm addf" id="addRow">+ Thêm file</button></div><div class="filelist" id="exist"></div><div id="rows"></div><div id="upMsg" class="small-note"></div></div>`;
+    : `<div class="fsec"><div class="fhead"><b>TỆP ĐÍNH KÈM (≤ ${CONFIG.MAX_FILE_MB}MB)</b><button type="button" class="btn btn-sm addf" id="addRow">+ Thêm file</button></div>${(kind === 'di' && isNew) ? '<div class="small-note" style="margin:4px 0 6px;font-style:normal">ℹ️ Khi bấm <b>Lưu văn bản</b>, tệp đính kèm sẽ được đặt tên theo <b>Mã định danh văn bản</b>.</div>' : ''}<div class="filelist" id="exist"></div><div id="rows"></div><div id="upMsg" class="small-note"></div></div>`;
   let body = '';
   if (kind === 'di') body = `
     <div class="g3">${inp('nam', 'Năm', 'number', 'min="2000" max="2100"')}${inp('so_vb', 'Số văn bản', 'text', 'placeholder="VD: 18/TTr-MTTQ-BTT"')}${sLoai}</div>
@@ -982,8 +1089,19 @@ function openDocForm(kind, doc) {
         try { if (x.drive_id) await Drive.remove(x.drive_id); await API.deleteFile(x.id); } catch (e) { errs.push(`Xóa ${x.file_name}: ${e.message}`); }
       }
       for (let i = 0; i < pending.length; i++) {
-        const file = pending[i]; if (msg) msg.textContent = `⏳ Đang tải lên ${i + 1}/${pending.length}: ${file.name}…`;
-        try { const r = await retry(() => Drive.upload(file, { kind, nam: p.nam }), 2); await API.insertFile({ document_id: id, file_name: file.name, drive_id: r.id, mime: file.type || null, size: r.size || file.size }); }
+        let file = pending[i];
+        // Văn bản đi – thêm mới: tên tệp = Mã định danh văn bản (giữ nguyên đuôi tệp; nhiều tệp thì thêm _2, _3…)
+        if (kind === 'di' && isNew && p.ma_dinh_danh) {
+          const dot = file.name.lastIndexOf('.');
+          const ext = dot > 0 ? file.name.slice(dot) : '';
+          const newName = p.ma_dinh_danh + (pending.length > 1 && i > 0 ? '_' + (i + 1) : '') + ext;
+          file = new File([file], newName, { type: file.type, lastModified: file.lastModified });
+        }
+        if (msg) msg.textContent = `⏳ Đang tải lên ${i + 1}/${pending.length}: ${file.name}…`;
+        try { const r = await retry(() => Drive.upload(file, { kind, nam: p.nam }), 2); let pg = null; try { pg = await countPages(file, file.name, file.type); } catch (e2) { console.warn(e2); }
+          const row = { document_id: id, file_name: file.name, drive_id: r.id, mime: file.type || null, size: r.size || file.size };
+          if (pg != null && !S.noPagesCol) { try { await API.insertFile({ ...row, pages: pg }); } catch (e3) { if (/pages/i.test(e3.message || '')) { S.noPagesCol = true; await API.insertFile(row); } else throw e3; } }
+          else await API.insertFile(row); }
         catch (e) { errs.push(`${file.name}: ${e.message}`); }
       }
       const fresh = await API.getDoc(id);
@@ -1023,7 +1141,97 @@ const COLS = {
   den: [['STT', 6, (r, i) => i + 1], ['Số ID', 8, r => r.so_den ?? ''], ['Năm', 7, r => r.nam], ['Số, ký hiệu', 20, r => r.so_vb || ''], ['Loại văn bản', 14, r => r.loai_vb || ''], ['Trích yếu', 60, r => r.trich_yeu || ''], ['Nơi ban hành', 20, r => r.noi_ban_hanh || ''], ['Ngày văn bản', 12, r => fmtDate(r.ngay_ky)], ['Người ký', 22, r => r.nguoi_ky || ''], ['Ngày nhận', 12, r => fmtDate(r.ngay_nhan)], ['Người nhận', 22, r => r.nguoi_nhan || ''], ['Ghi chú', 20, r => r.ghi_chu || '']],
   mat: [['STT', 6, (r, i) => i + 1], ['Năm', 7, r => r.nam], ['Số, ký hiệu', 20, r => r.so_vb || ''], ['Độ mật', 10, r => r.do_mat || ''], ['Loại văn bản', 14, r => r.loai_vb || ''], ['Trích yếu', 60, r => r.trich_yeu || ''], ['Nơi ban hành', 20, r => r.noi_ban_hanh || ''], ['Ngày văn bản', 12, r => fmtDate(r.ngay_ky)], ['Người ký', 22, r => r.nguoi_ky || ''], ['Ngày nhận', 12, r => fmtDate(r.ngay_nhan)], ['Người nhận', 22, r => r.nguoi_nhan || ''], ['Ghi chú', 20, r => r.ghi_chu || '']]
 };
+/* ---- Xuất Văn bản đi theo biểu mẫu hồ sơ (mau.xlsx): mỗi loại văn bản = 1 hồ sơ = 1 sheet ---- */
+const DEF_TEN_CQ_HOA = 'ỦY BAN MẶT TRẬN TỔ QUỐC VIỆT NAM PHƯỜNG NINH KIỀU';
+const DEF_TEN_DON_VI = 'Ủy ban MTTQ Việt Nam phường Ninh Kiều';
+const MAU_HEAD = ['STT', 'Số, ký hiệu', 'Ngày tháng', 'Tên loại và Trích yếu ', 'Tác giả', 'Người ký', 'Độ \nmật', 'Loại bản', 'Trang \nsố', 'Số \ntrang', 'Từ khóa', 'Ghi chú', 'Ghi số lượng tệp (file)', 'Ghi chú'];
+const MAU_WCH = [6, 17, 12, 45, 22, 20, 10.5, 10, 8, 8, 22, 14, 14, 38.7];
+function buildWBMau(rows, linkFor) {
+  const byLoai = new Map();
+  rows.forEach(r => { const k = r.loai_vb || 'Khác'; if (!byLoai.has(k)) byLoai.set(k, []); byLoai.get(k).push(r); });
+  const nkTen = String(prefs().nk_ten || '').trim().replace(/\s*[–—-]\s*/g, ' - ');
+  const donVi = prefs().ten_don_vi || DEF_TEN_DON_VI;
+  const head1 = prefs().ten_co_quan_hoa || DEF_TEN_CQ_HOA;
+  const maxF = Math.max(0, ...rows.map(r => (r.document_files || []).length));
+  const wb = XLSX.utils.book_new(); const usedNames = new Set();
+  const NC = MAU_HEAD.length;
+  const thin = { style: 'thin', color: { rgb: '000000' } }; const bd = { top: thin, bottom: thin, left: thin, right: thin };
+  [...byLoai.entries()].forEach(([loai, list]) => {
+    const L = loaiInfo(loai);
+    const aoa = [[head1], [`Mã hồ sơ: ${maCQ()}-${pad(L.pl, 2)}-${pad(L.dvbq, 4)}`], [`Tên hồ sơ: ${loai} của ${donVi}.${nkTen ? ' Nhiệm kỳ ' + nkTen : ''}`],
+      [...MAU_HEAD, ...Array.from({ length: maxF }, (_, i) => maxF === 1 ? 'Tệp văn bản (bấm để mở)' : `Tệp ${i + 1} (bấm để mở)`)]];
+    list.forEach((r, i) => {
+      const t = String(r.trich_yeu || '').trim();
+      const ten = (!loai || t.toLowerCase().startsWith(loai.toLowerCase())) ? t : `${loai} ${t}`;
+      const files = r.document_files || []; const np = pagesOf(files);
+      aoa.push([i + 1, r.so_vb || '', fmtDate(r.ngay_ky), ten, r.noi_ban_hanh || '', r.nguoi_ky || '', 'Thường', 'Chính', np ? (np === 1 ? '1' : `1-${np}`) : '', np || '', tuKhoa(loai, r.trich_yeu), 'Tốt, rõ', files.length || '', r.ma_dinh_danh || '',
+        ...Array.from({ length: maxF }, (_, j) => files[j] ? files[j].file_name : '')]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    list.forEach((r, i) => (r.document_files || []).forEach((f, j) => {
+      const L2 = linkFor(f); if (!L2) return;
+      const cell = ws[XLSX.utils.encode_cell({ r: i + 4, c: NC + j })]; if (!cell) return;
+      if (L2.text) cell.v = L2.text;
+      if (L2.target) cell.l = { Target: L2.target, Tooltip: 'Bấm để mở tệp' };
+      if (L2.suffix) cell.v = cell.v + L2.suffix;
+    }));
+    const lastCol = NC + maxF - 1;
+    ws['!cols'] = [...MAU_WCH.map(w => ({ wch: w })), ...Array.from({ length: maxF }, () => ({ wch: 45 }))];
+    ws['!merges'] = [0, 1, 2].map(r => ({ s: { r, c: 0 }, e: { r, c: NC - 1 } }));
+    // Định dạng (hiển thị đầy đủ khi thư viện hỗ trợ style; nếu không vẫn xuất đúng nội dung)
+    for (let r = 0; r < aoa.length; r++) for (let c = 0; c <= lastCol; c++) {
+      const a = XLSX.utils.encode_cell({ r, c }); const cell = ws[a] || (r >= 3 ? (ws[a] = { t: 's', v: '' }) : null); if (!cell) continue;
+      if (r < 3) cell.s = { font: { name: 'Times New Roman', sz: 13, bold: r === 0 }, alignment: { horizontal: r === 0 ? 'center' : 'left', vertical: 'center' } };
+      else if (c < NC || r === 3) cell.s = { font: { name: 'Times New Roman', sz: 12, bold: r === 3 }, border: bd, alignment: { wrapText: true, vertical: 'center', horizontal: (r === 3 || [0, 2, 6, 7, 8, 9, 12].includes(c)) ? 'center' : 'left' } };
+    }
+    ws['!rows'] = [{ hpt: 24 }, { hpt: 20 }, { hpt: 20 }, { hpt: 36 }];
+    if (list.length) ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: aoa.length - 1, c: lastCol } }) };
+    let nm = String(loai).replace(/[\\\/?*\[\]:]/g, ' ').trim().slice(0, 31) || 'HoSo'; let n = 2;
+    while (usedNames.has(nm.toLowerCase())) nm = nm.slice(0, 28) + '_' + n++;
+    usedNames.add(nm.toLowerCase()); XLSX.utils.book_append_sheet(wb, ws, nm);
+  });
+  return wb;
+}
+/* ---- Đếm số trang tệp (PDF; ảnh = 1 trang) ---- */
+const PDFJS = { js: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js' };
+async function loadPdfJs() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PDFJS.js; sc.onload = res; sc.onerror = () => rej(new Error('Không tải được thư viện đọc PDF (kiểm tra mạng).')); document.head.appendChild(sc); });
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS.worker; return window.pdfjsLib;
+}
+const kindOfFile = (name, mime) => { const t = String(mime || '').toLowerCase(), n = String(name || '').toLowerCase(); return (t === 'application/pdf' || n.endsWith('.pdf')) ? 'pdf' : (t.startsWith('image/') || /\.(jpe?g|png|gif|bmp|webp|tiff?)$/.test(n)) ? 'img' : null; };
+async function countPages(blob, name, mime) {
+  const k = kindOfFile(name, mime || blob.type); if (!k) return null; if (k === 'img') return 1;
+  const lib = await loadPdfJs(); const pdf = await lib.getDocument({ data: await blob.arrayBuffer() }).promise; const n = pdf.numPages; try { pdf.destroy(); } catch (e) {} return n;
+}
+async function savePages(f) { // lưu vào cột document_files.pages nếu bảng có cột này (không có thì bỏ qua, lần xuất sau tự đếm lại)
+  if (S.noPagesCol || !f.id) return; try { await API.updateFile(f.id, { pages: f.pages }); } catch (e) { S.noPagesCol = true; }
+}
+async function fillPages(f, blob) {
+  if (f.pages != null) return;
+  try { const n = await countPages(blob, f.file_name, f.mime); if (n != null) { f.pages = n; await savePages(f); } } catch (e) { console.warn('Đếm trang lỗi:', f.file_name, e); }
+}
+async function ensurePages(rows) { // tải các tệp chưa biết số trang từ Drive để đếm
+  const todo = []; rows.forEach(r => (r.document_files || []).forEach(f => { if (f.pages == null && f.drive_id && !f.released && kindOfFile(f.file_name, f.mime)) todo.push(f); }));
+  if (!todo.length) return;
+  const t = toast(`⏳ Đang đếm số trang của ${todo.length} tệp…`, '', 600000);
+  try { await pool(todo, 4, async f => { const blob = await retry(() => Drive.download(f.drive_id), 2); await fillPages(f, blob); }); }
+  finally { if (t && t.remove) t.remove(); }
+}
+const pagesOf = files => { // tổng số trang các tệp đính kèm; chưa biết thì để trống
+  if (!files.length || files.some(f => f.pages == null)) return null;
+  return files.reduce((a, f) => a + (+f.pages || 0), 0) || null;
+};
+function tuKhoa(loai, trichYeu) { // rút gọn trích yếu thành từ khóa
+  let t = String(trichYeu || '').replace(/\s+/g, ' ').trim().replace(/^(v\/v|về việc|về)\s*[:.]?\s*/i, '');
+  let k = (!loai || t.toLowerCase().startsWith(String(loai).toLowerCase())) ? t : `${loai} ${t}`;
+  k = k.split(/\s*[,;:]\s*|\s+và\s+/i)[0].trim();
+  if (k.length > 60) k = k.slice(0, 60).replace(/\s+\S*$/, '');
+  let prev; do { prev = k; k = k.replace(/\s+(của|và|về|các|tại|trong|cho|với|để|là|do|theo)$/i, '').trim(); } while (k !== prev);
+  return k;
+}
 function buildWB(kind, rows, linkFor, title) {
+  if (kind === 'di') return buildWBMau(rows, linkFor);
   const cols = COLS[kind];
   const maxF = kind === 'mat' ? 0 : Math.max(1, ...rows.map(r => (r.document_files || []).length));
   const header = [...cols.map(c => c[0]), ...Array.from({ length: maxF }, (_, i) => maxF === 1 ? 'Tệp văn bản (bấm để mở)' : `Tệp ${i + 1} (bấm để mở)`)];
@@ -1044,11 +1252,12 @@ function buildWB(kind, rows, linkFor, title) {
   return wb;
 }
 function exportLabel(kind) { const y = S.filters[kind].nam; return { year: y || 'TatCa', title: `SỔ ĐĂNG KÝ ${KIND[kind].label.toUpperCase()}${y ? ' NĂM ' + y : ''} – ${S.user.name}` }; }
-function exportExcelOnly(kind) {
+async function exportExcelOnly(kind) {
   if (!window.XLSX) return toast('Chưa tải được thư viện Excel (kiểm tra mạng).', 'err');
   const rows = sortRows(kind, getFiltered(kind), true);
   if (!rows.length) return toast('Không có văn bản nào để xuất.', 'err');
   const { year, title } = exportLabel(kind);
+  if (kind === 'di') { try { await ensurePages(rows); } catch (e) { console.warn(e); } }
   const wb = buildWB(kind, rows, f => f.released || !f.drive_id ? { suffix: ' (đã tải về máy)' } : (DEMO ? null : { target: `https://drive.google.com/file/d/${f.drive_id}/view` }), title);
   XLSX.writeFile(wb, `${KIND[kind].slug}_${year}.xlsx`);
   toast(`Đã xuất ${rows.length} dòng ra Excel.`, 'ok');
@@ -1234,11 +1443,11 @@ function openExport(kind) {
       if (how === 'zip') { zip = new JSZip(); zdir = zip.folder(folder).folder(sub); } else fdir = await root.getDirectoryHandle(sub, { create: true });
       await pool(avail, 4, async it => {
         if (how === 'dir') {
-          try { const old = await (await fdir.getFileHandle(it.name)).getFile(); if (old.size > 0 && (!it.size || old.size === it.size)) { it.ok = true; bytes += old.size; return; } } catch (e) {}
-          const blob = await retry(() => Drive.download(it.f.drive_id));
+          try { const old = await (await fdir.getFileHandle(it.name)).getFile(); if (old.size > 0 && (!it.size || old.size === it.size)) { await fillPages(it.f, old); it.ok = true; bytes += old.size; return; } } catch (e) {}
+          const blob = await retry(() => Drive.download(it.f.drive_id)); await fillPages(it.f, blob);
           const h = await fdir.getFileHandle(it.name, { create: true }); const w = await h.createWritable(); await w.write(blob); await w.close();
           bytes += blob.size;
-        } else { const blob = await retry(() => Drive.download(it.f.drive_id)); zdir.file(it.name, blob); bytes += blob.size; }
+        } else { const blob = await retry(() => Drive.download(it.f.drive_id)); await fillPages(it.f, blob); zdir.file(it.name, blob); bytes += blob.size; }
         it.ok = true;
       }, prog, () => cancelled);
       prog(avail.filter(i => i.ok || i.error).length, avail.length);
@@ -1376,6 +1585,8 @@ function renderSettings() {
       `<div class="sx-sec">Đơn vị</div>
        <div class="field"><label>Mã cơ quan / Phông</label><input id="sMa" class="mono-inp" value="${esc(maCQ())}">
          <div class="ma-prev">📌 Cấu trúc: <code id="maPrev"></code></div></div>
+       <div class="field"><label>Tên cơ quan (dòng tiêu đề khi xuất Excel)</label><input id="sTenCQ" value="${esc(prefs().ten_co_quan_hoa || DEF_TEN_CQ_HOA)}"></div>
+       <div class="field"><label>Tên đơn vị (dùng trong "Tên hồ sơ" khi xuất Excel)</label><input id="sTenDV" value="${esc(prefs().ten_don_vi || DEF_TEN_DON_VI)}"></div>
        <div class="g2"><div class="field"><label>Nơi ban hành mặc định (VB đi)</label><select id="sNoi">${selOpts('noi_ban_hanh', prefs().noi_ban_hanh_di)}</select></div>
          <div class="field"><label>Người ký mặc định (VB đi)</label><select id="sKy">${selOpts('nguoi_ky', prefs().nguoi_ky_mac_dinh)}</select></div></div>
        <div class="sx-gap"></div><div class="sx-sec">Nhiệm kỳ (số văn bản đi đánh liên tục theo nhiệm kỳ)</div>
@@ -1438,7 +1649,7 @@ function renderSettings() {
   const prevMa = () => { $('#maPrev').textContent = `${$('#sMa').value.trim() || '…'}-[PL(2)]-[ĐVBQ(4)]-[TT(3)]-[KýHiệu]-[SốĐi(4)]-[Năm(4)]`; };
   prevMa(); $('#sMa').oninput = prevMa;
   $('#sMaDef').onclick = () => { $('#sMa').value = CONFIG.DEFAULT_MA_CO_QUAN; prevMa(); };
-  $('#sSaveOrg').onclick = () => save({ ma_co_quan: $('#sMa').value.trim(), prefs: { ...prefs(), noi_ban_hanh_di: $('#sNoi').value.trim(), nguoi_ky_mac_dinh: $('#sKy').value.trim(), nk_ten: $('#sNkTen').value.trim(), nk_tu: $('#sNkTu').value, nk_den: $('#sNkDen').value, so_luu: (() => { const a = { ...(prefs().so_luu || {}) }; const k = $('#sNkTu').value || 'all'; if (!a[k] && a.all && k !== 'all') a[k] = a.all; return a; })() } }, 'Đã lưu thông tin đơn vị');
+  $('#sSaveOrg').onclick = () => save({ ma_co_quan: $('#sMa').value.trim(), prefs: { ...prefs(), ten_co_quan_hoa: $('#sTenCQ').value.trim(), ten_don_vi: $('#sTenDV').value.trim(), noi_ban_hanh_di: $('#sNoi').value.trim(), nguoi_ky_mac_dinh: $('#sKy').value.trim(), nk_ten: $('#sNkTen').value.trim(), nk_tu: $('#sNkTu').value, nk_den: $('#sNkDen').value, so_luu: (() => { const a = { ...(prefs().so_luu || {}) }; const k = $('#sNkTu').value || 'all'; if (!a[k] && a.all && k !== 'all') a[k] = a.all; return a; })() } }, 'Đã lưu thông tin đơn vị');
   $('#sPw').onclick = () => openChangePw(false);
 
   // ---- Google Drive ----
